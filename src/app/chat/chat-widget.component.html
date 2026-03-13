@@ -1,0 +1,105 @@
+<div class="chat-container">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="header-left">
+      <div class="bot-avatar-header">
+        <span class="avatar-icon">⚡</span>
+        <span class="status-dot"></span>
+      </div>
+      <div class="header-info">
+        <span class="header-title">SalesCloser AI</span>
+        <span class="header-status">{{ loading() ? 'Typing...' : 'Online' }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="header-badge">AI Agent</span>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-area" #messagesContainer>
+    @for (msg of messages(); track $index) {
+      <div class="message-row" [class.user-row]="msg.role === 'user'" [class.bot-row]="msg.role === 'assistant'">
+        @if (msg.role === 'assistant') {
+          <div class="msg-avatar bot-avatar">
+            <span>⚡</span>
+          </div>
+        }
+        <div class="msg-bubble" [class.user-bubble]="msg.role === 'user'" [class.bot-bubble]="msg.role === 'assistant'">
+          <p class="msg-text">{{ msg.content }}</p>
+        </div>
+      </div>
+    }
+
+    <!-- Typing indicator -->
+    @if (loading()) {
+      <div class="message-row bot-row">
+        <div class="msg-avatar bot-avatar">
+          <span>⚡</span>
+        </div>
+        <div class="msg-bubble bot-bubble typing-bubble">
+          <div class="typing-indicator">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Error -->
+  @if (error(); as err) {
+    <div class="error-bar">
+      <span class="error-icon">⚠</span>
+      <span class="error-text">{{ err }}</span>
+    </div>
+  }
+
+  <!-- Calendly Embed -->
+  @if (showCalendly() && calendlyUrl(); as url) {
+    <div class="calendly-section">
+      <div class="calendly-header">
+        <span class="calendly-icon">📅</span>
+        <span class="calendly-title">Book a Meeting</span>
+      </div>
+      <iframe
+        [src]="url | calendlySafeUrl"
+        width="100%"
+        height="500"
+        frameborder="0"
+        title="Calendly Booking"
+        class="calendly-frame"
+      ></iframe>
+    </div>
+  }
+
+  <!-- Input area -->
+  <div class="input-area">
+    <div class="input-wrapper">
+      <input
+        type="text"
+        class="chat-input"
+        [value]="input()"
+        (input)="input.set($any($event.target).value)"
+        (keydown.enter)="send()"
+        placeholder="Type your message..."
+        [disabled]="loading()"
+      />
+      <button
+        class="send-btn"
+        (click)="send()"
+        [disabled]="loading() || !input().trim()"
+        [class.active]="input().trim() && !loading()"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <div class="input-footer">
+      Powered by Gemini AI &middot; Function Calling
+    </div>
+  </div>
+</div>
